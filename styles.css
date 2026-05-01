@@ -173,6 +173,26 @@ h2 {
   backdrop-filter: blur(8px);
 }
 
+.view-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid rgba(205, 216, 222, 0.86);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.view-controls button {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-weight: 700;
+}
+
 .webgl-error {
   display: grid;
   min-height: 480px;
@@ -393,9 +413,52 @@ input[type="range"] {
 .formula-panel dd {
   margin: 0;
   color: var(--accent-strong);
-  font-family: Consolas, "Courier New", monospace;
+  font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif;
   font-size: 0.92rem;
   line-height: 1.4;
+}
+
+.math {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.18em;
+  color: var(--accent-strong);
+  font-family: "Cambria Math", Cambria, Georgia, "Times New Roman", serif;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.math sub {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.math sup {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.frac {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: center;
+  margin: 0 0.18em;
+  vertical-align: middle;
+  font-style: italic;
+}
+
+.frac > span:first-child {
+  width: 100%;
+  padding: 0 0.18em 0.08em;
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+}
+
+.frac > span:last-child {
+  padding-top: 0.08em;
+  text-align: center;
 }
 
 .table-wrap {
@@ -485,5 +548,14 @@ tbody tr:last-child td {
 
   .mode-grid {
     grid-template-columns: 1fr;
+  }
+
+  .view-hint {
+    max-width: calc(100% - 136px);
+  }
+
+  .view-controls {
+    right: 10px;
+    top: 10px;
   }
 }
