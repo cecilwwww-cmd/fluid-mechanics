@@ -61,12 +61,6 @@ let pitch = 0.48;
 let isDragging = false;
 let cameraUserMoved = false;
 let lastPointer = { x: 0, y: 0 };
-let cameraZoom = 1;
-let modelDirty = true;
-const activePointers = new Map();
-let isPinching = false;
-let pinchBaseDistance = 0;
-let pinchBaseZoom = 1;
 
 const materials = {};
 
@@ -194,7 +188,7 @@ function initThree() {
   scene.background = new THREE.Color(0xf6fbfc);
   camera = new THREE.PerspectiveCamera(39, 1, 0.1, 100);
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  setRenderPixelRatio();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
@@ -273,103 +267,36 @@ function addGridLine(a, b) {
 
 function attachPointerControls() {
   renderer.domElement.addEventListener("pointerdown", (event) => {
-    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    isDragging = true;
+    lastPointer = { x: event.clientX, y: event.clientY };
     renderer.domElement.setPointerCapture(event.pointerId);
-    if (activePointers.size === 1) {
-      isDragging = true;
-      isPinching = false;
-      lastPointer = { x: event.clientX, y: event.clientY };
-    } else if (activePointers.size === 2) {
-      isDragging = false;
-      isPinching = true;
-      const points = Array.from(activePointers.values());
-      pinchBaseDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-      pinchBaseZoom = cameraZoom;
-    }
   });
 
   renderer.domElement.addEventListener("pointermove", (event) => {
-    if (!activePointers.has(event.pointerId)) return;
-    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-    if (isPinching && activePointers.size >= 2) {
-      const points = Array.from(activePointers.values());
-      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-      if (pinchBaseDistance > 0) {
-        cameraZoom = clamp(pinchBaseZoom * (pinchBaseDistance / distance), 0.48, 2.2);
-      }
-      cameraUserMoved = true;
-      return;
-    }
-
-    if (isDragging && activePointers.size === 1) {
-      const dx = event.clientX - lastPointer.x;
-      const dy = event.clientY - lastPointer.y;
-      yaw -= dx * 0.006;
-      pitch = clamp(pitch + dy * 0.004, 0.18, 1.08);
-      cameraUserMoved = true;
-      lastPointer = { x: event.clientX, y: event.clientY };
-    }
-  });
-
-  renderer.domElement.addEventListener("pointerup", (event) => {
-    activePointers.delete(event.pointerId);
-    if (activePointers.size === 0) {
-      isDragging = false;
-      isPinching = false;
-    } else if (activePointers.size === 1) {
-      isDragging = true;
-      isPinching = false;
-      const remaining = Array.from(activePointers.values())[0];
-      lastPointer = { x: remaining.x, y: remaining.y };
-    }
-  });
-
-  renderer.domElement.addEventListener("pointercancel", (event) => {
-    activePointers.delete(event.pointerId);
-    if (activePointers.size === 0) {
-      isDragging = false;
-      isPinching = false;
-    }
-  });
-
-  renderer.domElement.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    cameraZoom = clamp(cameraZoom * Math.exp(event.deltaY * 0.001), 0.48, 2.2);
+    if (!isDragging) return;
+    const dx = event.clientX - lastPointer.x;
+    const dy = event.clientY - lastPointer.y;
+    yaw -= dx * 0.006;
+    pitch = clamp(pitch + dy * 0.004, 0.18, 1.08);
     cameraUserMoved = true;
-  }, { passive: false });
-}
+    lastPointer = { x: event.clientX, y: event.clientY };
+  });
 
-function renderSceneOnly() {
-  if (!renderer) return;
-  updateCamera();
-  renderer.render(scene, camera);
-}
-
-function markModelDirty() {
-  modelDirty = true;
-  syncReadouts();
-}
-
-function setRenderPixelRatio() {
-  if (!renderer) return;
-  const rect = stage.getBoundingClientRect();
-  const limit = rect.width < 700 ? 1.15 : 1.65;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, limit));
+  renderer.domElement.addEventListener("pointerup", () => {
+    isDragging = false;
+  });
 }
 
 function resizeRenderer() {
   if (!renderer) return;
-  setRenderPixelRatio();
   const rect = stage.getBoundingClientRect();
   renderer.setSize(rect.width, rect.height, false);
   camera.aspect = rect.width / Math.max(rect.height, 1);
   camera.updateProjectionMatrix();
-  renderSceneOnly();
 }
 
 function updateCamera() {
-  const radius = (camera.aspect < 0.8 ? 22 : 7.6) * cameraZoom;
+  const radius = camera.aspect < 0.8 ? 10.5 : 7.6;
   const viewYaw = camera.aspect < 0.8 && !cameraUserMoved ? -1.15 : yaw;
   const target = new THREE.Vector3(-0.35, 1.15, 0.1);
   camera.position.set(
@@ -666,16 +593,10 @@ function tick(now) {
     } else {
       activeControl.value = next;
     }
-    modelDirty = true;
   }
 
-  if (modelDirty) {
-    syncReadouts();
-    if (renderer) renderModel(now);
-    modelDirty = false;
-  } else {
-    renderSceneOnly();
-  }
+  syncReadouts();
+  if (renderer) renderModel(now);
   requestAnimationFrame(tick);
 }
 
@@ -698,13 +619,13 @@ function recordSample() {
 }
 
 for (const input of Object.values(controls)) {
-  input.addEventListener("input", markModelDirty);
+  input.addEventListener("input", syncReadouts);
 }
 
 for (const input of document.querySelectorAll("input[name='circuit']")) {
   input.addEventListener("change", () => {
     direction = 1;
-    markModelDirty();
+    syncReadouts();
   });
 }
 
@@ -722,7 +643,7 @@ resetButton.addEventListener("click", () => {
   controls.bucketStroke.value = 22;
   playToggle.textContent = "运行";
   playToggle.classList.remove("is-running");
-  markModelDirty();
+  syncReadouts();
 });
 
 sampleButton.addEventListener("click", recordSample);
