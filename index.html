@@ -33,6 +33,11 @@
         <div class="stage-wrap">
           <div id="threeStage" aria-label="3D hydraulic excavator motion simulation"></div>
           <div class="view-hint">Drag to rotate, wheel or pinch to zoom</div>
+          <div class="view-controls" aria-label="3D view zoom controls">
+            <button id="zoomInButton" type="button" aria-label="Zoom in">+</button>
+            <button id="zoomOutButton" type="button" aria-label="Zoom out">-</button>
+            <button id="zoomResetButton" type="button" aria-label="Reset view">Reset</button>
+          </div>
           <div class="floating-readouts" aria-label="Stroke and flow readouts">
             <div><span>Input stroke</span><strong id="inputStrokeReadout">0.0 mm</strong></div>
             <div><span>Actuator stroke</span><strong id="outputStrokeReadout">0.0 mm</strong></div>
@@ -61,23 +66,23 @@
           <dl>
             <div>
               <dt>Pascal's law</dt>
-              <dd>P = F_in / A_in, F_out = P A_out</dd>
+              <dd><span class="math">P = <span class="frac"><span>F<sub>in</sub></span><span>A<sub>in</sub></span></span>, F<sub>out</sub> = P A<sub>out</sub></span></dd>
             </div>
             <div>
               <dt>Continuity</dt>
-              <dd>Q = A_in v_in, V = A_in s_in</dd>
+              <dd><span class="math">Q = A<sub>in</sub>v<sub>in</sub>, V = A<sub>in</sub>s<sub>in</sub></span></dd>
             </div>
             <div>
               <dt>Actuator stroke</dt>
-              <dd>s_out = V_transfer / A_out</dd>
+              <dd><span class="math">s<sub>out</sub> = <span class="frac"><span>V<sub>transfer</sub></span><span>A<sub>out</sub></span></span></span></dd>
             </div>
             <div>
               <dt>Loss model</dt>
-              <dd>V_transfer = V(1 - leakage)(1 - bubble delay)</dd>
+              <dd><span class="math">V<sub>transfer</sub> = V(1 - L)(1 - B)</span></dd>
             </div>
             <div>
               <dt>Efficiency</dt>
-              <dd>eta = W_out / W_in</dd>
+              <dd><span class="math">&eta; = <span class="frac"><span>W<sub>out</sub></span><span>W<sub>in</sub></span></span></span></dd>
             </div>
           </dl>
         </section>
@@ -165,9 +170,9 @@
         <section class="panel-section formula-panel live-formula-panel">
           <h2>Live Calculation</h2>
           <dl>
-            <div><dt>Pressure</dt><dd id="pascalFormula">P = F / A</dd></div>
-            <div><dt>Flow rate</dt><dd id="continuityFormula">Q = A v</dd></div>
-            <div><dt>Stroke transfer</dt><dd id="strokeFormula">s_out = V / A_out</dd></div>
+            <div><dt>Pressure</dt><dd id="pascalFormula"><span class="math">P = F / A</span></dd></div>
+            <div><dt>Flow rate</dt><dd id="continuityFormula"><span class="math">Q = Av</span></dd></div>
+            <div><dt>Stroke transfer</dt><dd id="strokeFormula"><span class="math">s<sub>out</sub> = V/A<sub>out</sub></span></dd></div>
           </dl>
         </section>
 
